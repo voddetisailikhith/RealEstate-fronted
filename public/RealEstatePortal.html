@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Real Estate Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1e3a5f;
+  --navy-dark:#162d4a;
+  --navy-light:#2d5a9e;
+  --gold:#c8971a;
+  --bg:#f0f2f5;
+  --white:#ffffff;
+  --slate:#64748b;
+  --light:#f8faff;
+  --border:#e2e8f0;
+  --text:#0f172a;
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;color:var(--text)}
+
+/* ── PAGE ── */
+.page{max-width:1100px;margin:0 auto;padding:36px 20px 80px}
+
+/* ── TOP NAV ── */
+.top-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px;flex-wrap:wrap;gap:16px}
+.logo{font-family:'Cormorant Garamond',serif;font-size:34px;color:var(--navy);display:flex;align-items:center;gap:10px}
+.nav-btns{display:flex;gap:10px}
+.nav-btn{padding:10px 22px;border-radius:10px;border:2px solid var(--navy);background:var(--white);color:var(--navy);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.nav-btn:hover,.nav-btn.active{background:var(--navy);color:white}
+
+/* ── PROPERTY THUMB CARDS ── */
+.cards-row{display:flex;gap:16px;margin-bottom:32px;overflow-x:auto;padding-bottom:6px}
+.cards-row::-webkit-scrollbar{height:4px}
+.cards-row::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}
+.prop-thumb{flex:0 0 210px;background:white;border-radius:16px;padding:18px;cursor:pointer;border:2px solid transparent;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.prop-thumb:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.prop-thumb.sel{border-color:var(--navy);background:var(--light)}
+.thumb-tag{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);margin-bottom:6px}
+.thumb-name{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--text);line-height:1.3;margin-bottom:6px}
+.thumb-price{font-size:15px;font-weight:700;color:var(--navy)}
+.thumb-city{font-size:12px;color:#94a3b8;margin-top:3px}
+
+/* ══ SLIDE CARD ══ */
+.slide-card{background:white;border-radius:24px;padding:32px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+
+/* Header */
+.card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prop-id{font-size:11px;font-weight:600;letter-spacing:.1em;color:#94a3b8;text-transform:uppercase}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-dot{width:6px;height:6px;border-radius:50%}
+.b-apt{background:#e8f4fd;color:#1a6fa8}.b-apt .badge-dot{background:#3b9edd}
+.b-villa{background:#fef3e2;color:#9a5700}.b-villa .badge-dot{background:#f59e0b}
+.b-comm{background:#f0fdf4;color:#166534}.b-comm .badge-dot{background:#22c55e}
+.b-plot{background:#fdf4ff;color:#7e22ce}.b-plot .badge-dot{background:#a855f7}
+.b-house{background:#fff1f2;color:#9f1239}.b-house .badge-dot{background:#f43f5e}
+.b-sale{background:var(--navy);color:white}
+.b-rent{background:#0d7b5c;color:white}
+.b-lease{background:#7c3aed;color:white}
+.b-avail{background:#dcfce7;color:#15803d}
+.b-sold{background:#fee2e2;color:#dc2626}
+
+.wish-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:20px;border:2px solid var(--border);background:white;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--slate)}
+.wish-btn:hover,.wish-btn.on{border-color:#f43f5e;background:#fff1f2;color:#f43f5e}
+
+.prop-title{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--text);line-height:1.25;margin-bottom:6px}
+.prop-loc{font-size:13px;color:var(--slate);margin-bottom:22px}
+
+/* Price Hero */
+.price-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 100%);border-radius:16px;padding:20px 26px;margin-bottom:24px;color:white;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.price-main{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700}
+.price-right{text-align:right}
+.price-sqft{font-size:15px;font-weight:600;opacity:.9}
+.price-area{font-size:13px;opacity:.65;margin-top:2px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:26px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;border-radius:10px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--slate);cursor:pointer;transition:all .2s}
+.tab:hover{color:var(--navy)}
+.tab.on{background:white;color:var(--navy);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.tab-ic{font-size:16px}
+
+/* Slide panels */
+.panel{animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+.stat{background:var(--light);border:1px solid #e8eef8;border-radius:14px;padding:16px 10px;text-align:center}
+.stat-ic{font-size:22px;margin-bottom:6px}
+.stat-v{font-size:18px;font-weight:700;color:var(--text)}
+.stat-l{font-size:11px;color:#94a3b8;margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+
+/* Section */
+.sec{margin-bottom:26px}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #f1f5f9}
+.desc{font-size:14px;color:#475569;line-height:1.8}
+
+/* Detail rows */
+.det-table{display:flex;flex-direction:column}
+.det-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.det-row:last-child{border:none}
+.det-k{color:#94a3b8;font-weight:500}
+.det-v{color:var(--text);font-weight:600;text-align:right}
+
+/* Map */
+.map-box{background:linear-gradient(135deg,#e8f4fd,#dbeafe);border:2px dashed #93c5fd;border-radius:16px;padding:32px 24px;text-align:center;margin-bottom:24px}
+.map-pin-ic{font-size:38px;margin-bottom:10px}
+.map-addr{font-size:14px;color:#1e40af;line-height:1.7;margin-bottom:16px}
+.map-btn{display:inline-block;background:var(--navy);color:white;padding:9px 22px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none;transition:background .2s}
+.map-btn:hover{background:var(--navy-dark)}
+
+/* Nearby */
+.nearby-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.n-chip{background:#f1f5f9;border:1px solid var(--border);border-radius:20px;padding:7px 16px;font-size:13px;color:#334155;font-weight:500}
+
+/* Owner card */
+.owner-card{display:flex;align-items:center;gap:16px;background:var(--light);border:1px solid #e8eef8;border-radius:16px;padding:20px;margin-bottom:24px}
+.owner-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy-light));color:white;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Cormorant Garamond',serif}
+.owner-info{flex:1}
+.owner-name{font-size:16px;font-weight:700;color:var(--text)}
+.owner-role{font-size:12px;color:#94a3b8;margin-top:2px}
+.owner-ph{font-size:13px;color:var(--navy);font-weight:600;margin-top:4px}
+.call-btn{background:var(--navy);color:white;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s}
+.call-btn:hover{background:var(--navy-dark)}
+
+/* Actions */
+.actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.act-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;background:var(--light);border:2px solid #e8eef8;border-radius:16px;cursor:pointer;text-decoration:none;transition:all .2s;font-family:'DM Sans',sans-serif}
+.act-btn:hover{border-color:var(--navy);background:#f0f4ff;transform:translateY(-2px);box-shadow:0 4px 12px rgba(30,58,95,.12)}
+.act-btn.primary{background:var(--navy);border-color:var(--navy)}
+.act-btn.primary .act-l{color:white}
+.act-btn.primary:hover{background:var(--navy-dark)}
+.act-ic{font-size:24px}
+.act-l{font-size:12px;font-weight:600;color:#334155;text-align:center}
+
+.contact-row{display:flex;gap:10px;flex-wrap:wrap}
+.c-chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid var(--border);border-radius:20px;padding:8px 16px;font-size:13px;color:var(--navy);text-decoration:none;font-weight:500;transition:all .2s}
+.c-chip:hover{background:#e8eef8;border-color:var(--navy)}
+
+/* ── ADD FORM ── */
+.add-card{background:white;border-radius:24px;padding:32px;box-shadow:0 4px 24px rgba(0,0,0,.08);margin-bottom:32px}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--text);margin-bottom:26px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.form-sec{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--text);padding:14px 0 10px;border-bottom:2px solid #f1f5f9;margin-bottom:14px;grid-column:1/-1}
+.f-label{display:block;font-size:12px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.f-input,.f-select,.f-textarea{width:100%;padding:10px 14px;margin-bottom:14px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color .2s;background:white}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--navy)}
+.f-textarea{resize:vertical}
+.f-full{grid-column:1/-1}
+.submit-btn{background:var(--navy);color:white;padding:13px 32px;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s}
+.submit-btn:hover{background:var(--navy-dark)}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:white;border-radius:24px;padding:32px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.15);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--text);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--slate);margin-bottom:20px}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.m-cancel{flex:1;padding:11px;border:2px solid var(--border);border-radius:10px;background:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--slate);cursor:pointer;transition:all .2s}
+.m-cancel:hover{border-color:#94a3b8}
+.m-confirm{flex:2;padding:11px;border:none;border-radius:10px;background:var(--navy);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:white;cursor:pointer;transition:background .2s}
+.m-confirm:hover{background:var(--navy-dark)}
+.success{background:#f0fdf4;border:2px solid #86efac;border-radius:12px;padding:18px;color:#15803d;font-weight:600;font-size:15px;text-align:center}
+
+/* ── LOADING ── */
+.loading{text-align:center;padding:60px;color:var(--slate)}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:32px;right:32px;background:var(--navy);color:white;padding:14px 24px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:2000;animation:slideUp .3s ease;pointer-events:none}
+
+@media(max-width:700px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .actions-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .f-full{grid-column:1}
+  .prop-title{font-size:22px}
+  .price-main{font-size:26px}
+  .cards-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- TOP NAV -->
+  <div class="top-nav">
+    <div class="logo">🏠 Real Estate Portal</div>
+    <div class="nav-btns">
+      <button class="nav-btn active" id="btn-browse" onclick="showView('browse')">Browse Properties</button>
+      <button class="nav-btn" id="btn-add" onclick="showView('add')">+ Add Property</button>
+    </div>
+  </div>
+
+  <!-- ADD FORM VIEW -->
+  <div id="view-add" style="display:none">
+    <div class="add-card">
+      <div class="form-title">Add New Property</div>
+      <form id="addForm" onsubmit="submitProperty(event)">
+        <div class="form-grid">
+
+          <div class="form-sec">Basic Information</div>
+          <div>
+            <label class="f-label">Property Title</label>
+            <input class="f-input" name="title" placeholder="e.g. Luxury 3BHK Apartment" required/>
+          </div>
+          <div>
+            <label class="f-label">Property Type</label>
+            <select class="f-select" name="type">
+              <option>Apartment</option><option>Villa</option>
+              <option>House</option><option>Plot</option><option>Commercial</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-label">Listing Type</label>
+            <select class="f-select" name="listingType">
+              <option>Sale</option><option>Rent</option><option>Lease</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-label">Status</label>
+            <select class="f-select" name="status">
+              <option>Available</option><option>Sold</option>
+            </select>
+          </div>
+
+          <div class="form-sec">Pricing &amp; Area</div>
+          <div>
+            <label class="f-label">Total Price (₹)</label>
+            <input class="f-input" type="number" name="price" placeholder="e.g. 9500000" required/>
+          </div>
+          <div>
+            <label class="f-label">Price per Sq.ft (₹)</label>
+            <input class="f-input" type="number" name="pricePerSqft" placeholder="e.g. 6500"/>
+          </div>
+          <div>
+            <label class="f-label">Area Size</label>
+            <input class="f-input" type="number" name="areaSize" placeholder="e.g. 1460"/>
+          </div>
+          <div>
+            <label class="f-label">Area Unit</label>
+            <select class="f-select" name="areaUnit"><option>Sqft</option><option>Sqyd</option></select>
+          </div>
+          <div>
+            <label class="f-label">Bedrooms</label>
+            <input class="f-input" type="number" name="bedrooms" placeholder="e.g. 3"/>
+          </div>
+
+          <div class="form-sec">Location Details</div>
+          <div>
+            <label class="f-label">Location / Area</label>
+            <input class="f-input" name="location" placeholder="e.g. Banjara Hills"/>
+          </div>
+          <div>
+            <label class="f-label">Full Address</label>
+            <input class="f-input" name="address" placeholder="Street address"/>
+          </div>
+          <div>
+            <label class="f-label">City</label>
+            <input class="f-input" name="city" placeholder="e.g. Hyderabad"/>
+          </div>
+          <div>
+            <label class="f-label">State</label>
+            <input class="f-input" name="state" placeholder="e.g. Telangana"/>
+          </div>
+          <div>
+            <label class="f-label">Pincode</label>
+            <input class="f-input" name="pincode" placeholder="e.g. 500034"/>
+          </div>
+
+          <div class="form-sec">Owner Details</div>
+          <div>
+            <label class="f-label">Owner Name</label>
+            <input class="f-input" name="ownerName" placeholder="Full name"/>
+          </div>
+          <div>
+            <label class="f-label">Owner Phone</label>
+            <input class="f-input" name="ownerPhone" placeholder="+91 XXXXX XXXXX"/>
+          </div>
+          <div class="f-full">
+            <label class="f-label">Owner Email</label>
+            <input class="f-input" type="email" name="ownerEmail" placeholder="email@example.com"/>
+          </div>
+          <div class="f-full">
+            <label class="f-label">Description</label>
+            <textarea class="f-textarea" name="description" rows="4" placeholder="Describe the property..."></textarea>
+          </div>
+          <div class="f-full">
+            <button type="submit" class="submit-btn">Add Property →</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BROWSE VIEW -->
+  <div id="view-browse">
+    <div id="loading-state" class="loading">
+      <div class="spinner"></div>
+      Loading properties...
+    </div>
+    <div id="browse-content" style="display:none">
+      <div class="cards-row" id="cards-row"></div>
+      <div class="slide-card" id="slide-card"></div>
+    </div>
+    <div id="empty-state" style="display:none;text-align:center;padding:60px;color:var(--slate)">
+      No properties yet. <a href="#" onclick="showView('add')" style="color:var(--navy);font-weight:600">Add one →</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-visit" style="display:none" onclick="closeModal('visit')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">📅 Schedule a Visit</div>
+    <div class="modal-sub" id="visit-sub"></div>
+    <div id="visit-body">
+      <label class="f-label">Select Date</label>
+      <input class="f-input" type="date" id="visit-date" style="margin-bottom:14px"/>
+      <label class="f-label">Select Time</label>
+      <input class="f-input" type="time" id="visit-time" style="margin-bottom:14px"/>
+      <div class="modal-actions">
+        <button class="m-cancel" onclick="closeModal('visit')">Cancel</button>
+        <button class="m-confirm" onclick="confirmVisit()">Confirm Visit</button>
+      </div>
+    </div>
+    <div id="visit-success" style="display:none" class="success">✅ Visit booked! Owner will contact you soon.</div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-chat" style="display:none" onclick="closeModal('chat')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">💬 Message Owner</div>
+    <div class="modal-sub" id="chat-sub"></div>
+    <div id="chat-body">
+      <label class="f-label">Your Message</label>
+      <textarea class="f-textarea" id="chat-msg" rows="4" style="margin-bottom:14px" placeholder="Hi, I'm interested in this property..."></textarea>
+      <div class="modal-actions">
+        <button class="m-cancel" onclick="closeModal('chat')">Cancel</button>
+        <button class="m-confirm" onclick="confirmChat()">Send Message</button>
+      </div>
+    </div>
+    <div id="chat-success" style="display:none" class="success">✅ Message sent! Owner will reply shortly.</div>
+  </div>
+</div>
+
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+// ── DATA ──
+const SEED = [
+  {id:1,title:"Luxury 3BHK Apartment in Banjara Hills",type:"Apartment",listingType:"Sale",price:9500000,pricePerSqft:6500,areaSize:1460,areaUnit:"Sqft",bedrooms:3,location:"Banjara Hills",address:"Road No. 12, Banjara Hills",city:"Hyderabad",state:"Telangana",pincode:"500034",status:"Available",description:"A beautifully designed 3BHK apartment with premium fittings, modular kitchen, and stunning city views. Located in the heart of Banjara Hills with easy access to schools, hospitals, and malls. Features include marble flooring, false ceiling, and a spacious balcony.",ownerName:"Rajesh Kumar",ownerPhone:"+91 98765 43210",ownerEmail:"rajesh.kumar@email.com"},
+  {id:2,title:"Spacious Villa with Pool in Jubilee Hills",type:"Villa",listingType:"Rent",price:85000,pricePerSqft:2800,areaSize:3200,areaUnit:"Sqft",bedrooms:4,location:"Jubilee Hills",address:"Plot 45, Road No. 36, Jubilee Hills",city:"Hyderabad",state:"Telangana",pincode:"500033",status:"Available",description:"An exquisite 4BHK villa with a private swimming pool, landscaped garden, home theatre, and smart home automation. Perfect for families seeking a premium lifestyle with top-notch security and amenities in a prime location.",ownerName:"Priya Sharma",ownerPhone:"+91 91234 56789",ownerEmail:"priya.sharma@email.com"},
+  {id:3,title:"Prime Commercial Space in HITEC City",type:"Commercial",listingType:"Lease",price:150000,pricePerSqft:120,areaSize:1250,areaUnit:"Sqft",bedrooms:0,location:"HITEC City",address:"Cyber Towers, HITEC City, Madhapur",city:"Hyderabad",state:"Telangana",pincode:"500081",status:"Available",description:"Premium commercial office space in the IT hub of Hyderabad. Fully furnished with high-speed internet, 24/7 power backup, centralized AC, and dedicated parking. Ideal for IT companies, startups, and consulting firms.",ownerName:"Anil Mehta",ownerPhone:"+91 99887 76655",ownerEmail:"anil.mehta@email.com"}
+];
+
+let properties = [...SEED];
+let selected = null;
+let wishlist = new Set();
+let activeTab = 0;
+let nextId = 4;
+
+// ── INIT ──
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById('loading-state').style.display = 'none';
+    if(properties.length){
+      document.getElementById('browse-content').style.display = 'block';
+      selected = properties[0];
+      renderCards();
+      renderSlide();
+    } else {
+      document.getElementById('empty-state').style.display = 'block';
+    }
+  }, 600);
+
+  // Set min date for visit
+  document.getElementById('visit-date').min = new Date().toISOString().split('T')[0];
+};
+
+// ── VIEW TOGGLE ──
+function showView(v){
+  document.getElementById('view-browse').style.display = v==='browse'?'block':'none';
+  document.getElementById('view-add').style.display = v==='add'?'block':'none';
+  document.getElementById('btn-browse').classList.toggle('active', v==='browse');
+  document.getElementById('btn-add').classList.toggle('active', v==='add');
+}
+
+// ── PRICE FORMAT ──
+function fmt(price, type){
+  if(type==='Sale'){
+    if(price>=10000000) return `₹${(price/10000000).toFixed(2)} Cr`;
+    if(price>=100000)   return `₹${(price/100000).toFixed(1)} L`;
+    return `₹${price.toLocaleString('en-IN')}`;
+  }
+  return `₹${price.toLocaleString('en-IN')}/mo`;
+}
+
+// ── TYPE BADGE CLASS ──
+function typeCls(t){
+  return {Apartment:'b-apt',Villa:'b-villa',Commercial:'b-comm',Plot:'b-plot',House:'b-house'}[t]||'b-apt';
+}
+function listCls(l){return {Sale:'b-sale',Rent:'b-rent',Lease:'b-lease'}[l]||'b-sale'}
+
+// ── RENDER CARDS ──
+function renderCards(){
+  const row = document.getElementById('cards-row');
+  row.innerHTML = properties.map(p=>`
+    <div class="prop-thumb${selected?.id===p.id?' sel':''}" onclick="selectProp(${p.id})">
+      <div class="thumb-tag">${p.type} · ${p.listingType}</div>
+      <div class="thumb-name">${p.title}</div>
+      <div class="thumb-price">${fmt(p.price,p.listingType)}</div>
+      <div class="thumb-city">📍 ${p.city}</div>
+    </div>
+  `).join('');
+}
+
+function selectProp(id){
+  selected = properties.find(p=>p.id===id);
+  activeTab = 0;
+  renderCards();
+  renderSlide();
+}
+
+// ── RENDER SLIDE ──
+function renderSlide(){
+  if(!selected) return;
+  const p = selected;
+  const wOn = wishlist.has(p.id);
+  const sc = document.getElementById('slide-card');
+
+  sc.innerHTML = `
+    <!-- HEADER -->
+    <div class="card-header">
+      <div class="badges">
+        <span class="prop-id">ID #${String(p.id).padStart(4,'0')}</span>
+        <span class="badge ${typeCls(p.type)}"><span class="badge-dot"></span>${p.type}</span>
+        <span class="badge ${listCls(p.listingType)}">${p.listingType}</span>
+        <span class="badge ${p.status==='Available'?'b-avail':'b-sold'}">${p.status}</span>
+      </div>
+      <button class="wish-btn${wOn?' on':''}" onclick="toggleWish(${p.id})">
+        ${wOn?'❤️':'🤍'} ${wOn?'Saved':'Save'}
+      </button>
+    </div>
+
+    <h2 class="prop-title">${p.title}</h2>
+    <div class="prop-loc">📍 ${p.address}, ${p.city} — ${p.pincode}</div>
+
+    <!-- PRICE HERO -->
+    <div class="price-hero">
+      <div class="price-main">${fmt(p.price,p.listingType)}</div>
+      <div class="price-right">
+        <div class="price-sqft">₹${p.pricePerSqft.toLocaleString('en-IN')} / ${p.areaUnit}</div>
+        <div class="price-area">${p.areaSize.toLocaleString('en-IN')} ${p.areaUnit} total</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab${activeTab===0?' on':''}" onclick="setTab(0)"><span class="tab-ic">🏠</span> Overview</button>
+      <button class="tab${activeTab===1?' on':''}" onclick="setTab(1)"><span class="tab-ic">📍</span> Location</button>
+      <button class="tab${activeTab===2?' on':''}" onclick="setTab(2)"><span class="tab-ic">📞</span> Connect</button>
+    </div>
+
+    <!-- PANEL -->
+    <div class="panel" id="panel">
+      ${activeTab===0 ? renderOverview(p) : activeTab===1 ? renderLocation(p) : renderConnect(p)}
+    </div>
+  `;
+}
+
+function setTab(i){ activeTab=i; renderSlide(); }
+
+// ── SLIDE 1: OVERVIEW ──
+function renderOverview(p){
+  return `
+    <div class="stats">
+      <div class="stat"><div class="stat-ic">🛏️</div><div class="stat-v">${p.bedrooms||'—'}</div><div class="stat-l">Bedrooms</div></div>
+      <div class="stat"><div class="stat-ic">📐</div><div class="stat-v">${p.areaSize}</div><div class="stat-l">${p.areaUnit}</div></div>
+      <div class="stat"><div class="stat-ic">💰</div><div class="stat-v">₹${p.pricePerSqft}</div><div class="stat-l">Per ${p.areaUnit}</div></div>
+      <div class="stat"><div class="stat-ic">🏷️</div><div class="stat-v">${p.listingType}</div><div class="stat-l">Listing</div></div>
+    </div>
+    <div class="sec">
+      <div class="sec-title">About This Property</div>
+      <p class="desc">${p.description||'No description provided.'}</p>
+    </div>
+    <div class="sec">
+      <div class="sec-title">Property Details</div>
+      <div class="det-table">
+        ${[
+          ['Property ID',`#${String(p.id).padStart(4,'0')}`],
+          ['Property Name',p.title],
+          ['Type',p.type],
+          ['Listing Type',p.listingType],
+          ['Total Price',fmt(p.price,p.listingType)],
+          ['Price / Sq.ft',`₹${p.pricePerSqft}`],
+          ['Area',`${p.areaSize} ${p.areaUnit}`],
+          ['Bedrooms',p.bedrooms||'N/A'],
+          ['Status',p.status],
+        ].map(([k,v])=>`
+          <div class="det-row"><span class="det-k">${k}</span><span class="det-v">${v}</span></div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ── SLIDE 2: LOCATION ──
+function renderLocation(p){
+  const mapQ = encodeURIComponent(`${p.address}, ${p.city}`);
+  return `
+    <div class="sec">
+      <div class="sec-title">Location Details</div>
+      <div class="det-table">
+        ${[
+          ['Location',p.location],
+          ['Address',p.address],
+          ['City',p.city],
+          ['State',p.state],
+          ['Pincode',p.pincode],
+        ].map(([k,v])=>`
+          <div class="det-row"><span class="det-k">${k}</span><span class="det-v">${v||'—'}</span></div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="map-box">
+      <div class="map-pin-ic">📍</div>
+      <div class="map-addr">${p.address}<br/>${p.city}, ${p.state} — ${p.pincode}</div>
+      <a class="map-btn" href="https://maps.google.com?q=${mapQ}" target="_blank">Open in Google Maps →</a>
+    </div>
+    <div class="sec">
+      <div class="sec-title">Nearby Amenities</div>
+      <div class="nearby-chips">
+        ${['🏫 Schools','🏥 Hospitals','🛒 Malls','🚇 Metro','✈️ Airport','🏦 Banks','🍽️ Restaurants','🌳 Parks'].map(x=>`<span class="n-chip">${x}</span>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ── SLIDE 3: CONNECT ──
+function renderConnect(p){
+  const wOn = wishlist.has(p.id);
+  return `
+    <div class="owner-card">
+      <div class="owner-av">${(p.ownerName||'O')[0]}</div>
+      <div class="owner-info">
+        <div class="owner-name">${p.ownerName||'Owner'}</div>
+        <div class="owner-role">Property Owner</div>
+        <div class="owner-ph">${p.ownerPhone||''}</div>
+      </div>
+      <a href="tel:${p.ownerPhone}" class="call-btn">📞 Call</a>
+    </div>
+    <div class="sec-title" style="margin-bottom:14px">Actions</div>
+    <div class="actions-grid">
+      <button class="act-btn primary" onclick="window.open('tel:${p.ownerPhone}')">
+        <span class="act-ic">📞</span><span class="act-l">Contact Owner</span>
+      </button>
+      <button class="act-btn" onclick="openChat()">
+        <span class="act-ic">💬</span><span class="act-l">Chat</span>
+      </button>
+      <button class="act-btn" onclick="openVisit()">
+        <span class="act-ic">📅</span><span class="act-l">Schedule Visit</span>
+      </button>
+      <button class="act-btn" onclick="shareProp()">
+        <span class="act-ic">📤</span><span class="act-l">Share Property</span>
+      </button>
+      <button class="act-btn${wOn?' on':''}" onclick="toggleWish(${p.id});renderSlide()">
+        <span class="act-ic">${wOn?'❤️':'🤍'}</span><span class="act-l">${wOn?'Saved':'Wishlist'}</span>
+      </button>
+      <button class="act-btn" onclick="showToast('📥 Brochure download started!')">
+        <span class="act-ic">🧾</span><span class="act-l">Download Brochure</span>
+      </button>
+    </div>
+    <div class="contact-row">
+      <a href="mailto:${p.ownerEmail}" class="c-chip">✉️ ${p.ownerEmail||'N/A'}</a>
+    </div>
+  `;
+}
+
+// ── WISHLIST ──
+function toggleWish(id){
+  wishlist.has(id)?wishlist.delete(id):wishlist.add(id);
+  showToast(wishlist.has(id)?'❤️ Added to wishlist':'🤍 Removed from wishlist');
+  renderCards();
+  renderSlide();
+}
+
+// ── MODALS ──
+function openVisit(){
+  document.getElementById('visit-sub').textContent = selected?.title||'';
+  document.getElementById('visit-body').style.display='block';
+  document.getElementById('visit-success').style.display='none';
+  document.getElementById('visit-date').value='';
+  document.getElementById('visit-time').value='';
+  document.getElementById('modal-visit').style.display='flex';
+}
+
+function openChat(){
+  document.getElementById('chat-sub').textContent = 'To: '+(selected?.ownerName||'Owner');
+  document.getElementById('chat-body').style.display='block';
+  document.getElementById('chat-success').style.display='none';
+  document.getElementById('chat-msg').value='';
+  document.getElementById('modal-chat').style.display='flex';
+}
+
+function closeModal(m){document.getElementById('modal-'+m).style.display='none'}
+
+function confirmVisit(){
+  const d=document.getElementById('visit-date').value;
+  const t=document.getElementById('visit-time').value;
+  if(!d||!t){alert('Please select date and time.');return}
+  document.getElementById('visit-body').style.display='none';
+  document.getElementById('visit-success').style.display='block';
+  setTimeout(()=>closeModal('visit'),2000);
+}
+
+function confirmChat(){
+  const msg=document.getElementById('chat-msg').value.trim();
+  if(!msg){alert('Please enter a message.');return}
+  document.getElementById('chat-body').style.display='none';
+  document.getElementById('chat-success').style.display='block';
+  setTimeout(()=>closeModal('chat'),2000);
+}
+
+// ── SHARE ──
+function shareProp(){
+  const p=selected;
+  const text=`${p.title} — ${fmt(p.price,p.listingType)} | ${p.city}`;
+  if(navigator.share){navigator.share({title:p.title,text})}
+  else{navigator.clipboard.writeText(text).then(()=>showToast('📋 Copied to clipboard!'))}
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.style.display='none',2500);
+}
+
+// ── ADD PROPERTY FORM ──
+function submitProperty(e){
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const p={};
+  fd.forEach((v,k)=>p[k]=isNaN(v)||v===''?v:Number(v));
+  p.id=nextId++;
+  p.pricePerSqft=p.pricePerSqft||0;
+  p.areaSize=p.areaSize||0;
+  p.bedrooms=p.bedrooms||0;
+
+  // Try backend, fall back to local
+  fetch('http://localhost:8083/properties',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(p)
+  })
+  .then(r=>r.json())
+  .then(saved=>{
+    p.id=saved.id||p.id;
+    addAndShow(p,e.target);
+  })
+  .catch(()=>{
+    // Backend not running — add locally
+    addAndShow(p,e.target);
+  });
+}
+
+function addAndShow(p,form){
+  properties.push(p);
+  form.reset();
+  showView('browse');
+  document.getElementById('loading-state').style.display='none';
+  document.getElementById('browse-content').style.display='block';
+  document.getElementById('empty-state').style.display='none';
+  selected=p;
+  activeTab=0;
+  renderCards();
+  renderSlide();
+  showToast('✅ Property added successfully!');
+}
+</script>
+</body>
+</html>
